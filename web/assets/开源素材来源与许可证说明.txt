@@ -1,0 +1,171 @@
+《零号火控》开源素材来源与许可证说明
+============================================================
+本素材包内所有文件均为权属清晰、允许免费使用、修改与分发的开源或公共领域资产，不含任何个人信息、位置信息或版权受限内容。
+说明：全部 JPG 贴图与 GLB 内嵌贴图均已重新编码并剥离 EXIF、XMP、ICC 等元数据；全部 OGG 战斗音效均已由公共领域实录素材裁剪混音并剥离元数据（44.1kHz 单声道 Vorbis）；为支持双击 index.html（file://）免服务直开，已将 Apache-2.0 许可的 Babylon.js 引擎三件套直接随包提供，并将下列 Poly Haven CC0 与 Wikimedia Commons 公共领域资产封装为 battlefield_assets_offline.js（同时保留全部原始 HDR、JPG、GLB 与 OGG 文件供查验）。火焰火花烟雾、9 款载具分件模型、跨线高架桥、双曲冷却塔与楼房结构均由前端代码实时程序化生成。
+
+一、文件清单与来源许可证
+------------------------------------------------------------
+1. babylon.js
+   原作品名称：Babylon.js Core Engine v7.54.1
+   来源页面：https://github.com/BabylonJS/Babylon.js/tree/7.54.1
+   下载直链：https://cdn.jsdelivr.net/npm/babylonjs@7.54.1/babylon.js
+   开源许可证：Apache License 2.0
+
+2. babylonjs.materials.min.js
+   原作品名称：Babylon.js Materials Library v7.54.1（含 TerrainMaterial、SkyMaterial）
+   来源页面：https://github.com/BabylonJS/Babylon.js/tree/7.54.1
+   下载直链：https://cdn.jsdelivr.net/npm/babylonjs-materials@7.54.1/babylonjs.materials.min.js
+   开源许可证：Apache License 2.0
+
+3. babylonjs.loaders.min.js
+   原作品名称：Babylon.js Loaders v7.54.1（含 glTF/GLB 2.0 加载器）
+   来源页面：https://github.com/BabylonJS/Babylon.js/tree/7.54.1
+   下载直链：https://cdn.jsdelivr.net/npm/babylonjs-loaders@7.54.1/babylonjs.loaders.min.js
+   开源许可证：Apache License 2.0
+
+4. sky_sunny_2k.hdr
+   原作品名称：Kloofendal 48d Partly Cloudy (Pure Sky) 2K HDR
+   来源页面：https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+   开源许可证：CC0 1.0 Universal
+
+5. sky_dusk_2k.hdr
+   原作品名称：Industrial Sunset 02 (Pure Sky) 2K HDR
+   来源页面：https://polyhaven.com/a/industrial_sunset_02_puresky
+   开源许可证：CC0 1.0 Universal
+
+6. sand_diff.jpg / sand_nor.jpg
+   原作品名称：Coast Sand Rocks 02 (1K Diffuse / nor_gl，已剥离元数据)
+   来源页面：https://polyhaven.com/a/coast_sand_rocks_02
+   开源许可证：CC0 1.0 Universal
+
+7. grass_diff.jpg / grass_nor.jpg
+   原作品名称：Aerial Grass Rock (1K Diffuse / nor_gl，已剥离元数据)
+   来源页面：https://polyhaven.com/a/aerial_grass_rock
+   开源许可证：CC0 1.0 Universal
+
+8. brick_diff.jpg / brick_nor.jpg
+   原作品名称：Red Brick Plaster Patch 02 (1K Diffuse / nor_gl，已剥离元数据)
+   来源页面：https://polyhaven.com/a/red_brick_plaster_patch_02
+   开源许可证：CC0 1.0 Universal
+
+9. asphalt_diff.jpg / asphalt_nor.jpg
+   原作品名称：Asphalt 02 (1K Diffuse / nor_gl，已剥离元数据)
+   来源页面：https://polyhaven.com/a/asphalt_02
+   开源许可证：CC0 1.0 Universal
+
+10. rock_diff.jpg / rock_nor.jpg
+    原作品名称：Rock Face 03 (1K Diffuse / nor_gl，已剥离元数据)
+    来源页面：https://polyhaven.com/a/rock_face_03
+    开源许可证：CC0 1.0 Universal
+
+11. metal_diff.jpg / metal_nor.jpg
+    原作品名称：Corrugated Iron (1K Diffuse / nor_gl，已剥离元数据)
+    来源页面：https://polyhaven.com/a/corrugated_iron
+    开源许可证：CC0 1.0 Universal
+
+12. concrete_diff.jpg / concrete_nor.jpg
+    原作品名称：Concrete Wall 003 (1K Diffuse / nor_gl，已剥离元数据)
+    来源页面：https://polyhaven.com/a/concrete_wall_003
+    开源许可证：CC0 1.0 Universal
+
+13. concrete_road_barrier_02.glb
+    原作品名称：Concrete Road Barrier 02 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/concrete_road_barrier_02
+    开源许可证：CC0 1.0 Universal
+
+14. rock_07.glb
+    原作品名称：Rock 07 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/rock_07
+    开源许可证：CC0 1.0 Universal
+
+15. barrel_01.glb
+    原作品名称：Barrel 01 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/Barrel_01
+    开源许可证：CC0 1.0 Universal
+
+16. old_military_crate.glb
+    原作品名称：Old Military Crate (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/old_military_crate
+    开源许可证：CC0 1.0 Universal
+
+17. shrub_02.glb
+    原作品名称：Shrub 02 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/shrub_02
+    开源许可证：CC0 1.0 Universal
+
+18. street_lamp_02.glb
+    原作品名称：Street Lamp 02 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/street_lamp_02
+    开源许可证：CC0 1.0 Universal
+
+19. modular_industrial_pipes_01.glb
+    原作品名称：Modular Industrial Pipes 01 (单文件 GLB，内嵌贴图已压缩并剥离元数据)
+    来源页面：https://polyhaven.com/a/modular_industrial_pipes_01
+    开源许可证：CC0 1.0 Universal
+
+20. shrub_03.glb
+    原作品名称：Shrub 03 (单文件 GLB，内嵌贴图已压缩并剥离元数据，保留叶片透明通道)
+    来源页面：https://polyhaven.com/a/shrub_03
+    开源许可证：CC0 1.0 Universal
+
+21. sfx_cannon.ogg（主炮开火音效，裁剪混音并去元数据）
+    源素材 1：01 Salute Cannon Reveille.ogg（PD US Government）
+    来源页面：https://commons.wikimedia.org/wiki/File:01_Salute_Cannon_Reveille.ogg
+    源素材 2：Explosion-LS100155.ogg（PD-self）
+    来源页面：https://commons.wikimedia.org/wiki/File:Explosion-LS100155.ogg
+    许可协议：Public Domain（公共领域）
+
+22. sfx_autocannon.ogg（25mm/30mm 机炮单发瞬态，裁剪均衡并去元数据）
+    源素材：Gunshots 8.ogg（PDsounds.org / PD-author）
+    来源页面：https://commons.wikimedia.org/wiki/File:Gunshots_8.ogg
+    许可协议：Public Domain（公共领域）
+
+23. sfx_hit_pen.ogg（穿甲撞击与裂响音效，裁剪混音并去元数据）
+    源素材 1：Hitting a wire cage.ogg（PDsounds.org / PD-author）
+    来源页面：https://commons.wikimedia.org/wiki/File:Hitting_a_wire_cage.ogg
+    源素材 2：Explosion 10.ogg（PD-self）
+    来源页面：https://commons.wikimedia.org/wiki/File:Explosion_10.ogg
+    许可协议：Public Domain（公共领域）
+
+24. sfx_ricochet.ogg（金属跳弹擦啸音效，裁剪变频混音并去元数据）
+    源素材 1：Hitting a wire cage.ogg（PDsounds.org / PD-author）
+    来源页面：https://commons.wikimedia.org/wiki/File:Hitting_a_wire_cage.ogg
+    源素材 2：Ting.ogg（PDsounds.org / PD-author）
+    来源页面：https://commons.wikimedia.org/wiki/File:Ting.ogg
+    许可协议：Public Domain（公共领域）
+
+25. sfx_explosion.ogg（战车击毁与弹药架触发音效，裁剪混音并去元数据）
+    源素材 1：Explosions-LS100152.ogg（PD-self）
+    来源页面：https://commons.wikimedia.org/wiki/File:Explosions-LS100152.ogg
+    源素材 2：Explosion-LS100155.ogg（PD-self）
+    来源页面：https://commons.wikimedia.org/wiki/File:Explosion-LS100155.ogg
+    许可协议：Public Domain（公共领域）
+
+26. sfx_missile.ogg（线导发射与烟雾弹抛射音效，裁剪混音并去元数据）
+    源素材 1：Air duster short.ogg（PDsounds.org / PD-author）
+    来源页面：https://commons.wikimedia.org/wiki/File:Air_duster_short.ogg
+    源素材 2：Explosion 10.ogg（PD-self）
+    来源页面：https://commons.wikimedia.org/wiki/File:Explosion_10.ogg
+    许可协议：Public Domain（公共领域）
+
+27. battlefield_assets_offline.js
+    说明：上述全部 Poly Haven CC0 1.0 环境 HDRI、7 套 PBR 贴图、8 个 GLB 模型以及 Wikimedia Commons 公共领域 OGG 战斗音效的纯离线 Base64 / DataURL 封装脚本，附带实测 modelBounds 与 Blob URL / 字节数组转换函数，支持 file:// 协议免服务直开。
+    许可协议：CC0 1.0 Universal / Public Domain（与源素材保持一致）
+
+二、Apache License 2.0 声明（适用于 Babylon.js 三件套）
+------------------------------------------------------------
+Copyright Babylon.js contributors.
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use these files except in compliance with the License.
+You may obtain a copy of the License at:
+http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+三、CC0 1.0 Universal 与 Public Domain 说明
+------------------------------------------------------------
+上述 2 张 HDRI、7 套 PBR 贴图与 8 个 3D 模型均来自 Poly Haven（https://polyhaven.com/license），采用 CC0 1.0 Universal 公共领域贡献协议；上述 6 项战斗音效衍生自 Wikimedia Commons 公共领域音频，均可自由复制、修改、混音、分发与使用，无需强制署名；本文件保留原始资产名称与来源链接以便查验。

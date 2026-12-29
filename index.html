@@ -1,30 +1,524 @@
 <!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101820'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2322e58b' stroke-width='2'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='%2322e58b' stroke-width='2'/%3E%3C/svg%3E" />
-    <title>零号火控 Pro · ZERO FCS</title>
-    <script src="./coi-register.js"></script>
-    <script type="module" crossorigin src="./assets/index-DIF-p2UL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-D7Jqo-zT.css">
-  </head>
-  <body>
-    <canvas id="renderCanvas"></canvas>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>零号火控 · ZERO FCS v3.0 | 现代合成营装甲与步兵协同 3D 战术游戏</title>
+  <meta name="description" content="基于 Godot 4.5.2 (Vulkan Forward+ & Jolt Physics 3D) 构建的现代合成营装甲与步兵协同 3D 战术游戏。支持中/美/俄三阵营 10 款写实载具、硬核甲弹与断履毁伤、60 条男声军用电台战役及原生双人联机。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230c1419'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23d9aa59' stroke-width='2'/%3E%3Cpath d='M16 4v6M16 22v6M4 16h6M22 16h6' stroke='%23d9aa59' stroke-width='2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090f13;
+      --bg-elev: #101920;
+      --bg-card: #131e26;
+      --line: rgba(255, 255, 255, 0.11);
+      --line-gold: rgba(217, 170, 89, 0.45);
+      --text: #eef3f6;
+      --muted: #93a4b0;
+      --gold: #d9aa59;
+      --gold-bright: #ecc275;
+      --ok: #46c88e;
+      --radius: 6px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
 
-    <div id="garage"></div>
-    <main id="hud" hidden>
-      <div id="reticle"></div><div id="markers"></div><div id="aimring"></div><div id="hitcam" hidden></div>
-      <section id="mission" class="glass"></section>
-      <section id="score" class="glass"></section>
-      <div id="readout"></div><div id="toast"></div>
-      <section id="status" class="glass"></section>
-      <section id="weapons"></section>
-      <canvas id="map" width="320" height="320"></canvas>
-      <div id="legend"></div>
-      <button id="pause" class="glass">Ⅱ　暂停　Esc</button>
-    </main>
-    <section id="dialog" hidden></section>
-    <div id="loader" hidden>正在准备战场</div>
-  </body>
+    /* Top bar */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(9, 15, 19, 0.84);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: 0.08em; }
+    .brand-mark { width: 3px; height: 22px; background: var(--gold); }
+    .brand-sub { color: var(--muted); font-size: 12px; letter-spacing: 0.24em; font-weight: 500; }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 8px 16px; border-radius: var(--radius);
+      background: var(--gold); color: #0b1115; font-weight: 700; font-size: 13px;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .nav-cta:hover { background: var(--gold-bright); transform: translateY(-1px); }
+
+    /* Hero */
+    .hero {
+      position: relative; min-height: 82vh; display: flex; align-items: center;
+      overflow: hidden; border-bottom: 1px solid var(--line);
+      background: #0a1014;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url("docs/screenshots/01_home_apron.jpg") center center / cover no-repeat;
+      transform: scale(1.02);
+      filter: brightness(0.68) contrast(1.06);
+    }
+    .hero-scrim {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(90deg, rgba(9,15,19,0.95) 0%, rgba(9,15,19,0.78) 46%, rgba(9,15,19,0.22) 100%),
+        linear-gradient(180deg, rgba(9,15,19,0.35) 0%, rgba(9,15,19,0) 35%, rgba(9,15,19,0.96) 100%);
+    }
+    .hero-inner { position: relative; z-index: 2; padding: 84px 0 72px; max-width: 720px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 5px 12px; border: 1px solid var(--line-gold);
+      background: rgba(217, 170, 89, 0.1); border-radius: 3px;
+      color: var(--gold-bright); font-size: 12px; letter-spacing: 0.14em; margin-bottom: 22px;
+    }
+    .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    h1 {
+      font-size: clamp(44px, 6.2vw, 72px); font-weight: 800; line-height: 1.06;
+      letter-spacing: 0.06em; margin-bottom: 10px;
+    }
+    .hero-en {
+      display: flex; align-items: center; gap: 14px;
+      color: var(--gold); font-size: 14px; letter-spacing: 0.36em; margin-bottom: 24px;
+    }
+    .hero-en::before { content: ""; width: 42px; height: 2px; background: var(--gold); }
+    .hero-desc {
+      font-size: 16px; color: #ccd7df; max-width: 600px; margin-bottom: 34px; line-height: 1.78;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      padding: 14px 26px; border-radius: var(--radius); font-size: 15px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.16s ease;
+    }
+    .btn-primary {
+      background: var(--gold); color: #0a1014;
+      box-shadow: 0 10px 28px rgba(217, 170, 89, 0.24);
+    }
+    .btn-primary:hover { background: var(--gold-bright); transform: translateY(-1px); }
+    .btn-secondary {
+      background: rgba(16, 25, 32, 0.78); color: var(--text);
+      border-color: rgba(255, 255, 255, 0.24); backdrop-filter: blur(8px);
+    }
+    .btn-secondary:hover { border-color: var(--gold); color: var(--gold-bright); }
+    .btn-ghost {
+      background: transparent; color: var(--muted); border-color: var(--line); padding: 14px 18px;
+      font-weight: 600; font-size: 14px;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.3); }
+
+    .hero-meta {
+      display: flex; flex-wrap: wrap; gap: 24px; padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.12); font-size: 13px; color: var(--muted);
+    }
+    .hero-meta strong { color: var(--text); font-weight: 600; }
+
+    /* Sections */
+    section { padding: 78px 0; border-bottom: 1px solid var(--line); }
+    .sec-head { margin-bottom: 38px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .sec-kicker { color: var(--gold); font-size: 12px; letter-spacing: 0.24em; margin-bottom: 8px; }
+    h2 { font-size: clamp(26px, 3.2vw, 34px); font-weight: 700; letter-spacing: 0.04em; }
+    .sec-sub { color: var(--muted); font-size: 14px; max-width: 520px; }
+
+    /* Gallery */
+    .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .shot {
+      position: relative; background: var(--bg-card); border: 1px solid var(--line);
+      border-radius: var(--radius); overflow: hidden; cursor: zoom-in;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .shot:hover { border-color: var(--line-gold); transform: translateY(-2px); }
+    .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .shot:hover img { transform: scale(1.03); }
+    .shot figcaption {
+      padding: 12px 14px; font-size: 13px; color: #d5dfe6;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--bg-elev); border-top: 1px solid var(--line);
+    }
+    .shot figcaption span { color: var(--gold); font-size: 11px; letter-spacing: 0.1em; flex-shrink: 0; }
+
+    /* Feature pillars */
+    .pillars { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 26px; position: relative;
+    }
+    .card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent 65%); opacity: 0.7;
+    }
+    .card-num { color: var(--gold); font-size: 12px; letter-spacing: 0.2em; margin-bottom: 8px; }
+    .card h3 { font-size: 19px; margin-bottom: 10px; font-weight: 700; }
+    .card p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+
+    /* Roster tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+    .tab-btn {
+      padding: 9px 18px; border-radius: 4px; background: var(--bg-elev);
+      border: 1px solid var(--line); color: var(--muted); cursor: pointer;
+      font-size: 14px; font-weight: 600; transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: rgba(217, 170, 89, 0.15); border-color: var(--gold); color: var(--gold-bright);
+    }
+    .roster-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .unit-card {
+      background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px;
+    }
+    .unit-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; gap: 8px; }
+    .unit-name { font-size: 17px; font-weight: 700; }
+    .unit-role { font-size: 12px; color: var(--gold); border: 1px solid var(--line-gold); padding: 2px 8px; border-radius: 3px; }
+    .unit-desc { font-size: 13px; color: var(--muted); line-height: 1.7; }
+
+    /* Play & Coop guide */
+    .guide-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; }
+    .step-list { list-style: none; display: grid; gap: 14px; }
+    .step-list li {
+      display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: start;
+      background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px;
+    }
+    .step-idx {
+      width: 36px; height: 36px; border-radius: 4px; background: rgba(217, 170, 89, 0.14);
+      border: 1px solid var(--line-gold); color: var(--gold-bright);
+      display: grid; place-items: center; font-weight: 700; font-size: 14px;
+    }
+    .step-list h4 { font-size: 15px; margin-bottom: 4px; }
+    .step-list p { font-size: 13px; color: var(--muted); }
+
+    .keys-table {
+      width: 100%; border-collapse: collapse; background: var(--bg-elev);
+      border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 13px;
+    }
+    .keys-table tr { border-bottom: 1px solid var(--line); }
+    .keys-table tr:last-child { border-bottom: none; }
+    .keys-table td { padding: 11px 14px; }
+    .keys-table td:first-child { width: 38%; color: var(--gold-bright); font-weight: 600; white-space: nowrap; }
+    .keys-table td:last-child { color: #ced9e0; }
+    kbd {
+      display: inline-block; padding: 1px 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+      font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+    }
+
+    /* Footer */
+    footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; }
+    .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+    .foot-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .foot-links a:hover { color: var(--gold-bright); }
+
+    /* Lightbox & toast */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 90; background: rgba(5, 9, 12, 0.92);
+      display: none; align-items: center; justify-content: center; padding: 28px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox figure { max-width: 1280px; width: 100%; }
+    .lightbox img { width: 100%; max-height: 82vh; object-fit: contain; border: 1px solid var(--line-gold); border-radius: 4px; }
+    .lightbox figcaption { text-align: center; margin-top: 12px; color: #dbe4ea; font-size: 14px; }
+    .toast {
+      position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%) translateY(18px);
+      background: #13212a; border: 1px solid var(--gold); color: var(--gold-bright);
+      padding: 10px 20px; border-radius: 4px; font-size: 13px; opacity: 0;
+      pointer-events: none; transition: all 0.2s ease; z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 960px) {
+      .gallery, .roster-grid { grid-template-columns: repeat(2, 1fr); }
+      .pillars, .guide-grid { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+    }
+    @media (max-width: 640px) {
+      .gallery, .roster-grid { grid-template-columns: 1fr; }
+      .hero { min-height: auto; }
+      .hero-inner { padding: 54px 0 48px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <span class="brand-mark"></span>
+        <span>零号火控</span>
+        <span class="brand-sub mono">ZERO FCS v3.0</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#gallery">实机画面</a>
+        <a href="#features">核心特性</a>
+        <a href="#roster">三阵营装备</a>
+        <a href="#coop">联机与键位</a>
+        <a href="./web/">网页试玩 (v2.5)</a>
+        <a class="nav-cta" href="https://github.com/yjq123-zyh/zero-fcs-pro/releases/download/v3.0.0/ZeroFCS_v3.0_Windows.zip">下载 v3.0</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="tag mono"><span class="dot"></span>GODOT 4.5.2 · VULKAN FORWARD+ · JOLT PHYSICS 3D</div>
+        <h1>零号火控</h1>
+        <div class="hero-en mono">ZERO FCS · v3.0 正式版</div>
+        <p class="hero-desc">
+          现代合成营装甲与步兵协同作战 3D 战术游戏。中 / 美 / 俄三阵营 10 款实车模型，支持随时下车切步兵与接管重火力阵地、硬核甲弹穿深与断履飞链物理、3D X-Ray 内构复盘、60 条军用电台男声剧情战役以及原生双人对抗 / 协作联机。
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/yjq123-zyh/zero-fcs-pro/releases/download/v3.0.0/ZeroFCS_v3.0_Windows.zip">
+            一键下载 Windows 畅玩版 v3.0（295 MB）
+          </a>
+          <a class="btn btn-secondary" href="./web/">
+            浏览器直接试玩（v2.5 WebGPU 版）
+          </a>
+          <button class="btn btn-ghost" id="copyBtn" type="button">复制分享链接</button>
+        </div>
+        <div class="hero-meta mono">
+          <span>版本：<strong>v3.0.0 Windows 免安装</strong></span>
+          <span>模式：<strong>3 线战役 · 12v12 会战 · 靶场 · 实训 · 双人联机</strong></span>
+          <span>启动：<strong>解压后双击「零号火控.exe」</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <section id="gallery">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker mono">IN-ENGINE SCREENSHOTS · 1920×1080 VULKAN FORWARD+</div>
+            <h2>v3.0 实机画面</h2>
+          </div>
+          <p class="sec-sub">全部截图直出于 Godot 4.5.2 Forward+ 实时渲染引擎，点击任意画面可全屏放大查看细节。</p>
+        </div>
+        <div class="gallery">
+          <figure class="shot" data-caption="主界面：林间拂晓混凝土整备场与 ZTZ-99A 主战坦克">
+            <img src="docs/screenshots/01_home_apron.jpg" alt="零号火控主界面" loading="lazy" />
+            <figcaption>主界面 · 拂晓整备场 <span>HOME</span></figcaption>
+          </figure>
+          <figure class="shot" data-caption="装备整备：中/美/俄三阵营 10 款装甲载具与步兵/阵地 360° 检视">
+            <img src="docs/screenshots/02_garage_m1a2.jpg" alt="装备整备 M1A2" loading="lazy" />
+            <figcaption>装备整备 · M1A2 360° 检视 <span>GARAGE</span></figcaption>
+          </figure>
+          <figure class="shot" data-caption="中方剧情战役《铁甲破晓》：1800 m 东欧松林谷地长线推进与实时部件 HUD">
+            <img src="docs/screenshots/03_valley_campaign.jpg" alt="山谷战役 ZTZ-99A" loading="lazy" />
+            <figcaption>剧情战役 · 东欧松林谷地 <span>VALLEY</span></figcaption>
+          </figure>
+          <figure class="shot" data-caption="美方剧情战役《巷战突围》：1274 m 立体退台建筑城市街道协同作战">
+            <img src="docs/screenshots/04_city_urban.jpg" alt="城市巷战 M1A2" loading="lazy" />
+            <figcaption>现代城市 · 立体巷战街区 <span>URBAN</span></figcaption>
+          </figure>
+          <figure class="shot" data-caption="俄方剧情战役《暮色堡垒》：T-90AM 黄昏储油枢纽阵地阻击战">
+            <img src="docs/screenshots/05_dusk_valley.jpg" alt="黄昏战场 T-90AM" loading="lazy" />
+            <figcaption>黄昏决战 · 暮色堡垒 <span>DUSK</span></figcaption>
+          </figure>
+          <figure class="shot" data-caption="硬核炮镜与 3D X-Ray 透视复盘：激光测距、弹道标尺与穿深实时判定">
+            <img src="docs/screenshots/06_optics_xray.jpg" alt="炮镜火控与3D X-Ray" loading="lazy" />
+            <figcaption>炮镜火控 · 实时 3D X-Ray <span>FCS / X-RAY</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker mono">COMBAT ARCHITECTURE</div>
+            <h2>核心系统与玩法升级</h2>
+          </div>
+          <p class="sec-sub">从 Babylon.js v2.5 全面升级至 Godot 4.5.2 Vulkan Forward+ 原生引擎，画面、物理、音效与合成营协同全维度重做。</p>
+        </div>
+        <div class="pillars">
+          <article class="card">
+            <div class="card-num mono">01 / BALLISTICS &amp; DAMAGE</div>
+            <h3>硬核火控、甲弹分工与断履物理</h3>
+            <p>全系炮镜标配 400–1600 m 弹道距离标尺、`R` 激光测距自动归零、白热/黑热热成像与实时 3D X-Ray 命中透视。主炮穿甲、高爆大范围步兵清场、机炮 8–9 发断履与 60 发弱点穿深严格分工；断履炸飞 10–14 节金属履带并触发 8°–9° 车身塌陷侧倾，弹药架殉爆触发高压喷火与 Jolt 物理抛塔。</p>
+          </article>
+          <article class="card">
+            <div class="card-num mono">02 / COMBINED ARMS</div>
+            <h3>合成营步坦与阵地无缝协同</h3>
+            <p>按 `E` 随时下车切换步兵（突击步枪 / M72 LAW / RPG-7），亦可登车驾驶或接管 M2 .50 机枪堡与 BGM-71 TOW 反坦克导弹阵地；步兵靠近友军载具按 `T` 加速抢修，搭配 `F1/F2/F3` 小队战术指令与 `Tab / Enter` 友军接管，打出真实步坦协同节奏。</p>
+          </article>
+          <article class="card">
+            <div class="card-num mono">03 / CAMPAIGN &amp; 12V12</div>
+            <h3>三阵营长线战役与多路分兵会战</h3>
+            <p>中《铁甲破晓》、美《巷战突围》、俄《暮色堡垒》三大 820–920 m 长线战役，含战前剧情序幕、4 阶段连续防线、中段自动补给与 60 条军用电台过滤男声语音。自由会战支持 4v4 / 8v8 / 12v12 三路包抄推进、AI 多射线绕障脱困与三段机械换弹车组报备。</p>
+          </article>
+          <article class="card">
+            <div class="card-num mono">04 / MULTIPLAYER &amp; AUDIO</div>
+            <h3>原生 ENet 双人联机与母带混音</h3>
+            <p>内置 `ENetMultiplayerPeer`（UDP 24560）联机大厅，支持「1v1 合成营对抗」与「双人合作剧情战役」，同步位置、炮塔角度、开火弹道、X-Ray 命中与沙袋物理崩塌。五轨独立音频总线挂载母带均衡与双级限幅，远近分层实录火炮厚重耐听。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="roster">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker mono">THREE FACTIONS · 10 VEHICLES + INFANTRY &amp; EMPLACEMENTS</div>
+            <h2>三阵营参战装备</h2>
+          </div>
+          <p class="sec-sub">所有载具均按真实车长比例归一化，自动拆分炮塔回转、火炮俯仰后坐与轮组转动。</p>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="cn" type="button">中方阵营</button>
+          <button class="tab-btn" data-tab="us" type="button">美方阵营</button>
+          <button class="tab-btn" data-tab="ru" type="button">俄方阵营</button>
+          <button class="tab-btn" data-tab="inf" type="button">步兵与阵地</button>
+        </div>
+        <div class="roster-grid" id="rosterGrid"></div>
+      </div>
+    </section>
+
+    <section id="coop">
+      <div class="wrap">
+        <div class="sec-head">
+          <div>
+            <div class="sec-kicker mono">QUICK START &amp; CONTROLS</div>
+            <h2>好友 3 步开玩 &amp; 常用键位</h2>
+          </div>
+          <p class="sec-sub">无需安装 Godot 或任何运行库；局域网或 Tailscale / 蒲公英 即可与异地好友直连联机。</p>
+        </div>
+        <div class="guide-grid">
+          <ol class="step-list">
+            <li>
+              <div class="step-idx mono">01</div>
+              <div>
+                <h4>下载并解压绿色免安装版</h4>
+                <p>点击页面顶部「一键下载 Windows 畅玩版 v3.0」（295 MB），右键完整解压后直接双击 <strong>零号火控.exe</strong> 启动。</p>
+              </div>
+            </li>
+            <li>
+              <div class="step-idx mono">02</div>
+              <div>
+                <h4>本地 / 异地好友双人联机</h4>
+                <p>房主在「多人联机」选对抗或双人协作并创建房间（UDP 24560）；同 Wi-Fi 直接填局域网 IP，异地推荐双方安装 <strong>Tailscale</strong> 或 <strong>蒲公英</strong> 组网后填入虚拟 IP 直连。</p>
+              </div>
+            </li>
+            <li>
+              <div class="step-idx mono">03</div>
+              <div>
+                <h4>免下载在线体验（WebGPU 旧版）</h4>
+                <p>如果好友在 Mac 或只想在 Chrome / Edge 浏览器里立刻试玩，点击顶部「浏览器直接试玩」即可打开保留的 <a href="./web/" style="color:var(--gold-bright);text-decoration:underline;">v2.5 WebGPU 网页版</a>。</p>
+              </div>
+            </li>
+          </ol>
+
+          <table class="keys-table" aria-label="核心键位说明">
+            <tbody>
+              <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 鼠标</td><td>驾驶转向、炮塔瞄准与左键开火</td></tr>
+              <tr><td><kbd>右键</kbd> / <kbd>Shift</kbd></td><td>切换炮镜（步兵轻按切瞄 / 长按冲刺）</td></tr>
+              <tr><td><kbd>Q</kbd> / 滚轮 / <kbd>R</kbd></td><td>1× / 3× / 10× 变倍 · 激光测距自动归零</td></tr>
+              <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> / <kbd>Space</kbd></td><td>穿甲 / 高爆 / 导弹（步兵武器）· 同轴机枪</td></tr>
+              <tr><td><kbd>B</kbd> / <kbd>N</kbd> / <kbd>Z</kbd></td><td>车长望远镜 · 白热/黑热成像 · 稳定器</td></tr>
+              <tr><td><kbd>E</kbd> / <kbd>C</kbd> / <kbd>Ctrl</kbd></td><td>上下车或接管 M2/TOW 阵地 · 视角 · 蹲伏</td></tr>
+              <tr><td><kbd>G</kbd> / <kbd>F</kbd> / <kbd>T</kbd></td><td>烟幕 · 灭火器 · 停车抢修 / 步兵协修</td></tr>
+              <tr><td><kbd>Tab</kbd> / <kbd>Enter</kbd> / <kbd>F1-F3</kbd></td><td>切换或接管友军 · 集结 / 压制 / 进攻指令</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <div>《零号火控》ZERO FCS v3.0 · 基于 Godot 4.5.2 (Vulkan Forward+ &amp; Jolt 3D) · 所用开源素材遵循 CC0 / CC-BY / Public Domain 协议</div>
+      <div class="foot-links mono">
+        <a href="https://github.com/yjq123-zyh/zero-fcs-pro" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="https://github.com/yjq123-zyh/zero-fcs-pro/releases/tag/v3.0.0" target="_blank" rel="noopener">Release v3.0.0</a>
+        <a href="https://github.com/yjq123-zyh/zero-fcs-pro/releases/tag/v2.5.0" target="_blank" rel="noopener">Release v2.5.0</a>
+        <a href="./web/">v2.5 网页版</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
+    <figure>
+      <img id="lbImg" src="" alt="" />
+      <figcaption id="lbCap"></figcaption>
+    </figure>
+  </div>
+  <div class="toast" id="toast">已复制分享网址，可直接粘贴发给好友</div>
+
+  <script>
+    const ROSTER = {
+      cn: [
+        { name: "ZTZ-99A", role: "主战坦克", desc: "125 mm 滑膛炮 + 穿甲/高爆/炮射导弹三弹种，重型正面复合装甲与爆反，兼具机动突击与远程精确猎杀能力。" },
+        { name: "ZBD-04A", role: "履带步战车", desc: "30 mm 机炮 + 反坦克导弹组合，高爆弹快速清剿掩体步兵，适合伴随重坦清障与断履压制。" },
+        { name: "ZBL-08", role: "8×8 轮式步战", desc: "高机动 8×8 轮式底盘与 30 mm 机炮，擅长公路穿插、两翼包抄与快速占领关键据点。" }
+      ],
+      us: [
+        { name: "M1A2 艾布拉姆斯", role: "主战坦克", desc: "120 mm 主炮与厚重复合炮塔装甲，配 .50 机枪与高稳定火控，正面推进与巷战抗压能力突出。" },
+        { name: "M2A3 布雷德利", role: "履带步战车", desc: "25 mm 链炮配双联装 TOW 反坦克导弹，兼顾高爆清步兵与远程跨谷地精确反装甲。" },
+        { name: "斯特赖克 M2 / 悍马 .50", role: "轮式装甲 / 机枪车", desc: "斯特赖克 M2 提供高速机动作战与重机枪压制；悍马 .50 担任侦察护卫与高机动火力支援。" }
+      ],
+      ru: [
+        { name: "T-90AM", role: "主战坦克", desc: "125 mm 主炮配自动装弹机与炮射反坦克导弹，低矮投影配合大范围高爆弹，擅长黄昏防线阻击。" },
+        { name: "BMP-2", role: "履带步战车", desc: "高射速 30 mm 2A42 机炮与反坦克导弹，近中距扫射轻甲、断履与压制步兵效率极高。" },
+        { name: "BTR-82A", role: "8×8 轮式步战", desc: "高速轮式装甲输送与 30 mm 机炮支援，灵活穿插油库枢纽与街区侧翼通道。" }
+      ],
+      inf: [
+        { name: "合成营步兵班", role: "可随时下车切换", desc: "配突击步枪、M72 LAW 轻型反坦克筒与 RPG-7 重型火箭筒，支持开镜瞄准、蹲伏冲刺与靠近友军载具协修。" },
+        { name: "M2 .50 机枪堡", role: "可接管固定阵地", desc: "重型 12.7 mm 火力压制点，可有效撕裂无装甲悍马与冲锋步兵，按 E 随时接管或撤离。" },
+        { name: "BGM-71 TOW &amp; 2K 沙袋", role: "反坦克阵地 / 可毁工事", desc: "高地远程反装甲导弹发射架（支持 1×/3×/10× 变倍）；2K 沙袋掩体可被坦克高爆弹物理炸塌。" }
+      ]
+    };
+
+    const grid = document.getElementById("rosterGrid");
+    function renderRoster(key) {
+      grid.innerHTML = ROSTER[key].map(u => `
+        <div class="unit-card">
+          <div class="unit-top">
+            <div class="unit-name">${u.name}</div>
+            <div class="unit-role">${u.role}</div>
+          </div>
+          <p class="unit-desc">${u.desc}</p>
+        </div>
+      `).join("");
+    }
+    renderRoster("cn");
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderRoster(btn.dataset.tab);
+      });
+    });
+
+    // Lightbox
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbCap = document.getElementById("lbCap");
+    document.querySelectorAll(".shot").forEach(fig => {
+      fig.addEventListener("click", () => {
+        lbImg.src = fig.querySelector("img").src;
+        lbCap.textContent = fig.dataset.caption || "";
+        lb.classList.add("open");
+      });
+    });
+    lb.addEventListener("click", () => lb.classList.remove("open"));
+    document.addEventListener("keydown", e => { if (e.key === "Escape") lb.classList.remove("open"); });
+
+    // Share copy
+    const toast = document.getElementById("toast");
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const shareUrl = "https://yjq123-zyh.github.io/zero-fcs-pro/";
+      try { await navigator.clipboard.writeText(shareUrl); } catch {}
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    });
+  </script>
+</body>
 </html>
